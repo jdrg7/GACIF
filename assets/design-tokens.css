@@ -1,0 +1,85 @@
+/* Design Tokens - Auto-generated */
+/* Do not edit directly - modify tokens.json instead */
+
+/* === PRIMITIVES === */
+:root {
+  --primitive-color-brand-green: #D9F7D2;
+  --primitive-color-brand-gray: #B3B7B4;
+  --primitive-color-brand-black: #1D1D1D;
+  --primitive-color-brand-green-action: #315C36;
+  --primitive-color-neutral-white: #FFFFFF;
+  --primitive-color-neutral-canvas: #F7F8F6;
+  --primitive-color-neutral-border: #E2E5E1;
+  --primitive-color-neutral-muted: #6B716C;
+  --primitive-color-state-success: #237547;
+  --primitive-color-state-warning: #946200;
+  --primitive-color-state-danger: #B42318;
+  --primitive-color-state-info: #245E91;
+  --primitive-font-family-sans: 'Now', 'Segoe UI', sans-serif;
+  --primitive-font-family-mono: 'SFMono-Regular', Consolas, monospace;
+  --primitive-font-size-xs: 0.75rem;
+  --primitive-font-size-sm: 0.875rem;
+  --primitive-font-size-base: 1rem;
+  --primitive-font-size-lg: 1.25rem;
+  --primitive-font-size-xl: 1.5rem;
+  --primitive-font-size-2xl: 1.875rem;
+  --primitive-font-weight-regular: 400;
+  --primitive-font-weight-medium: 500;
+  --primitive-font-weight-semibold: 600;
+  --primitive-font-weight-bold: 700;
+  --primitive-space-1: 0.25rem;
+  --primitive-space-2: 0.5rem;
+  --primitive-space-3: 0.75rem;
+  --primitive-space-4: 1rem;
+  --primitive-space-6: 1.5rem;
+  --primitive-space-8: 2rem;
+  --primitive-space-10: 2.5rem;
+  --primitive-space-12: 3rem;
+  --primitive-radius-control: 6px;
+  --primitive-radius-card: 10px;
+  --primitive-radius-pill: 999px;
+  --primitive-shadow-card: 0 1px 3px rgb(29 29 29 / 6%);
+  --primitive-shadow-popover: 0 12px 32px rgb(29 29 29 / 12%);
+}
+
+/* === SEMANTIC === */
+:root {
+  --color-primary: #D9F7D2;
+  --color-primary-foreground: #1D1D1D;
+  --color-action: #1D1D1D;
+  --color-action-foreground: #FFFFFF;
+  --color-accent: #D9F7D2;
+  --color-accent-foreground: #1D1D1D;
+  --color-secondary: #B3B7B4;
+  --color-foreground: #1D1D1D;
+  --color-muted-foreground: #6B716C;
+  --color-background: #F7F8F6;
+  --color-surface: #FFFFFF;
+  --color-border: #E2E5E1;
+  --color-focus: #315C36;
+  --color-success: #237547;
+  --color-warning: #946200;
+  --color-danger: #B42318;
+  --color-info: #245E91;
+  --font-family-sans: 'Now', 'Segoe UI', sans-serif;
+  --font-family-mono: 'SFMono-Regular', Consolas, monospace;
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-pill: 999px;
+}
+
+/* === COMPONENTS === */
+:root {
+  --button-primary-background: #1D1D1D;
+  --button-primary-foreground: #FFFFFF;
+  --button-secondary-background: #FFFFFF;
+  --button-secondary-border: #E2E5E1;
+  --card-background: #FFFFFF;
+  --card-border: #E2E5E1;
+  --card-radius: 10px;
+  --card-shadow: 0 1px 3px rgb(29 29 29 / 6%);
+  --field-background: #FFFFFF;
+  --field-border: #E2E5E1;
+  --field-focus: #315C36;
+  --field-radius: 6px;
+}

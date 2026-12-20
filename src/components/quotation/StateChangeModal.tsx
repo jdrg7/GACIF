@@ -64,7 +64,7 @@ export function StateChangeModal({
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title="Cambiar estado">
       {options.length === 0 ? (
-        <p className="text-sm text-gray-500">Esta cotización no tiene transiciones disponibles.</p>
+        <p className="text-sm text-gaci-muted">Esta cotización no tiene transiciones disponibles.</p>
       ) : (
         <div className="flex flex-col gap-4">
           <Select
@@ -86,7 +86,7 @@ export function StateChangeModal({
                 }))}
               />
               {toStatus === QuotationStatus.ENVIADA && (
-                <p className="text-xs text-gray-500">
+                <p className="rounded-xl bg-gaci-info/5 px-3 py-2 text-xs leading-5 text-gaci-info">
                   Al enviar se recalcula con las tarifas y el tipo de cambio vigentes, y la cotización queda
                   congelada.
                 </p>
@@ -99,7 +99,7 @@ export function StateChangeModal({
             value={reason}
             onChange={(event) => setReason(event.target.value)}
           />
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p role="alert" className="rounded-xl bg-gaci-danger/10 px-3 py-2 text-sm text-gaci-danger">{error}</p>}
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={handleClose}>
               Cancelar

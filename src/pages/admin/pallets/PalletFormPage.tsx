@@ -4,7 +4,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router'
 import axios from 'axios'
+import { Package, Ruler } from 'lucide-react'
 import { AdminFormShell } from '../../../components/admin/AdminFormShell'
+import { PageWrapper } from '../../../components/layout/PageWrapper'
 import { FieldRenderer, type AdminFieldConfig } from '../../../components/admin/FieldRenderer'
 import { Spinner } from '../../../components/ui/Spinner'
 import { usePermissions } from '../../../hooks/usePermissions'
@@ -73,9 +75,7 @@ export function PalletFormPage() {
 
   if (isEdit && isLoading) {
     return (
-      <div className="flex justify-center py-12">
-        <Spinner />
-      </div>
+      <PageWrapper title="Pallet"><div className="flex justify-center py-12"><Spinner /></div></PageWrapper>
     )
   }
 
@@ -86,13 +86,50 @@ export function PalletFormPage() {
       serverError={serverError}
       isSubmitting={saveMutation.isPending}
       onCancel={() => navigate('/admin/pallets')}
+      formClassName="max-w-4xl"
     >
-      <fieldset disabled={!canEdit} className="contents">
-        <FieldRenderer fields={FIELDS} register={register} errors={errors} />
+      <fieldset disabled={!canEdit} className="flex flex-col gap-4 border-0 p-0">
+        <section className="rounded-2xl border border-gaci-border bg-white p-4 shadow-[0_8px_28px_-24px_rgba(29,29,29,0.4)] sm:p-6">
+          <div className="mb-5 flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-green/55 text-brand-black">
+              <Package size={19} strokeWidth={1.8} aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="text-sm font-semibold text-brand-black">Identificación del pallet</h2>
+              <p className="mt-1 text-xs leading-5 text-gaci-muted">Nombre y descripción para reconocer este tipo de pallet en las cotizaciones.</p>
+            </div>
+          </div>
+          <div className="flex flex-col gap-4">
+            <FieldRenderer fields={[FIELDS[0]!]} register={register} errors={errors} />
+            <FieldRenderer fields={[FIELDS[1]!]} register={register} errors={errors} />
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-gaci-border bg-white p-4 shadow-[0_8px_28px_-24px_rgba(29,29,29,0.4)] sm:p-6">
+          <div className="mb-5 flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-green/55 text-brand-black">
+              <Ruler size={19} strokeWidth={1.8} aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="text-sm font-semibold text-brand-black">Dimensiones y capacidad</h2>
+              <p className="mt-1 text-xs leading-5 text-gaci-muted">Medidas, volumen y peso máximo que se usan como referencia para consolidar carga.</p>
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <FieldRenderer fields={[FIELDS[2]!, FIELDS[3]!, FIELDS[4]!, FIELDS[5]!, FIELDS[6]!]} register={register} errors={errors} />
+          </div>
+          <p className="mt-4 rounded-xl bg-brand-green/35 px-3.5 py-3 text-xs leading-5 text-brand-black/80">
+            Las dimensiones deben ingresarse en centímetros; el peso y el volumen se expresan en KG y CFT.
+          </p>
+        </section>
+
         {isEdit && (
-          <label className="flex items-center gap-2 text-sm text-gray-700">
-            <input type="checkbox" {...register('is_active')} />
-            Activo
+          <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-gaci-border bg-white p-4 shadow-[0_8px_28px_-24px_rgba(29,29,29,0.4)] sm:px-6">
+            <span>
+              <span className="block text-sm font-semibold text-brand-black">Pallet activo</span>
+              <span className="mt-1 block text-xs text-gaci-muted">Los pallets inactivos no estarán disponibles en cotizaciones nuevas.</span>
+            </span>
+            <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-green-action" {...register('is_active')} />
           </label>
         )}
       </fieldset>

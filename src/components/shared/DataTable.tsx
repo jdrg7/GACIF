@@ -18,6 +18,7 @@ interface DataTableProps<T> {
   totalPages: number
   onPageChange: (page: number) => void
   emptyMessage?: string
+  emptyState?: ReactNode
 }
 
 export function DataTable<T>({
@@ -29,6 +30,7 @@ export function DataTable<T>({
   totalPages,
   onPageChange,
   emptyMessage = 'Sin resultados',
+  emptyState,
 }: DataTableProps<T>) {
   if (isLoading) {
     return (
@@ -39,7 +41,7 @@ export function DataTable<T>({
   }
 
   if (rows.length === 0) {
-    return <EmptyState message={emptyMessage} />
+    return emptyState ?? <EmptyState message={emptyMessage} />
   }
 
   return (

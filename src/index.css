@@ -1,4 +1,73 @@
+@import "../assets/design-tokens.css";
 @import "tailwindcss";
+
+@font-face {
+  font-family: "Now";
+  src: url("/fonts/Now-Thin.otf") format("opentype");
+  font-style: normal;
+  font-weight: 100;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Now";
+  src: url("/fonts/Now-Light.otf") format("opentype");
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Now";
+  src: url("/fonts/Now-Regular.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Now";
+  src: url("/fonts/Now-Medium.otf") format("opentype");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Now";
+  src: url("/fonts/Now-Bold.otf") format("opentype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Now";
+  src: url("/fonts/Now-Black.otf") format("opentype");
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+
+@theme inline {
+  --color-brand-green: var(--primitive-color-brand-green);
+  --color-brand-gray: var(--primitive-color-brand-gray);
+  --color-brand-black: var(--primitive-color-brand-black);
+  --color-brand-green-action: var(--primitive-color-brand-green-action);
+  --color-gaci-background: var(--color-background);
+  --color-gaci-surface: var(--color-surface);
+  --color-gaci-foreground: var(--color-foreground);
+  --color-gaci-muted: var(--color-muted-foreground);
+  --color-gaci-border: var(--color-border);
+  --color-gaci-success: var(--color-success);
+  --color-gaci-warning: var(--color-warning);
+  --color-gaci-danger: var(--color-danger);
+  --color-gaci-info: var(--color-info);
+  --font-sans: var(--font-family-sans);
+  --font-mono: var(--font-family-mono);
+  --radius-gaci-control: var(--radius-control);
+  --radius-gaci-card: var(--radius-card);
+}
 
 /* El tema oscuro solo se activa con data-theme="dark" en un ancestro, nunca por la preferencia
    del sistema operativo: la aplicación es siempre clara salvo que se active explícitamente. */
@@ -10,6 +79,205 @@
 
 body {
   margin: 0;
-  background: #ffffff;
-  color: #111827;
+  min-width: 320px;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-family-sans);
+  font-feature-settings: "tnum";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+
+@keyframes sidebar-in {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes tomas-launch {
+  0%, 100% { transform: translateY(0) rotate(0) scale(1); }
+  22% { transform: translateY(-8px) rotate(-5deg) scale(1.04); }
+  48% { transform: translateY(0) rotate(4deg) scale(0.98); }
+  72% { transform: translateY(-4px) rotate(-2deg) scale(1.02); }
+}
+
+.tomas-launch-animation {
+  animation: tomas-launch 420ms cubic-bezier(0.2, 0.85, 0.3, 1.15) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tomas-launch-animation {
+    animation: none;
+  }
+}
+
+.tomas-speech-bubble {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  isolation: isolate;
+  color: var(--speech-text, #1d1d1d);
+}
+
+.tomas-speech-bubble--anchored {
+  position: absolute;
+}
+
+.tomas-speech-bubble__shape {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tomas-speech-bubble__outer {
+  fill: var(--speech-fill, #fff);
+  stroke: var(--speech-exterior, #fff);
+  stroke-width: 15px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.tomas-speech-bubble__outline {
+  fill: var(--speech-fill, #fff);
+  stroke: var(--speech-outline, #0874b3);
+  stroke-width: 8px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.tomas-speech-bubble__content {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  min-height: inherit;
+  padding: 24px 32px 42px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.tomas-speech-bubble__title {
+  margin: 0;
+  color: var(--speech-accent, var(--speech-outline, #0874b3));
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.tomas-speech-bubble__message {
+  margin: 0.35rem 0 0;
+  color: var(--speech-text, #1d1d1d);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tomas-typing-message {
+  margin: 0.35rem 0 0;
+  color: var(--speech-text, #1d1d1d);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.tomas-typing-cursor {
+  display: inline-block;
+  margin-left: 2px;
+  color: var(--speech-accent, var(--speech-outline, #0874b3));
+  animation: tomas-caret 850ms steps(2, start) infinite;
+}
+
+.tomas-speech-bubble--animated {
+  transform-origin: 50% 82%;
+  animation: tomas-bubble-in 420ms cubic-bezier(0.2, 0.85, 0.3, 1.15) both;
+}
+
+.tomas-speech-bubble__content {
+  animation: tomas-message-in 220ms ease-out both;
+}
+
+@keyframes tomas-bubble-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(10px);
+  }
+
+  68% {
+    opacity: 1;
+    transform: scale(1.015) translateY(-2px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes tomas-message-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tomas-caret {
+  to {
+    visibility: hidden;
+  }
+}
+
+[data-theme="dark"] .tomas-speech-bubble {
+  --speech-fill: #282d29;
+  --speech-text: #f7f8f6;
+  --speech-exterior: #1d1d1d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tomas-speech-bubble--animated,
+  .tomas-speech-bubble__content,
+  .tomas-typing-cursor {
+    animation: none;
+  }
+}
+
+@keyframes drawer-panel-in {
+  from { opacity: 0.85; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes drawer-scrim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-panel-in,
+  .drawer-scrim-in {
+    animation: none;
+  }
 }

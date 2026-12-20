@@ -1,0 +1,297 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "primitive": {
+    "color": {
+      "brand": {
+        "green": {
+          "$value": "#D9F7D2",
+          "$type": "color",
+          "$description": "Verde corporativo GACI"
+        },
+        "gray": {
+          "$value": "#B3B7B4",
+          "$type": "color",
+          "$description": "Gris corporativo GACI"
+        },
+        "black": {
+          "$value": "#1D1D1D",
+          "$type": "color",
+          "$description": "Negro de apoyo GACI"
+        },
+        "green-action": {
+          "$value": "#315C36",
+          "$type": "color",
+          "$description": "Verde oscuro derivado para acciones con contraste"
+        }
+      },
+      "neutral": {
+        "white": {
+          "$value": "#FFFFFF",
+          "$type": "color"
+        },
+        "canvas": {
+          "$value": "#F7F8F6",
+          "$type": "color"
+        },
+        "border": {
+          "$value": "#E2E5E1",
+          "$type": "color"
+        },
+        "muted": {
+          "$value": "#6B716C",
+          "$type": "color"
+        }
+      },
+      "state": {
+        "success": {
+          "$value": "#237547",
+          "$type": "color"
+        },
+        "warning": {
+          "$value": "#946200",
+          "$type": "color"
+        },
+        "danger": {
+          "$value": "#B42318",
+          "$type": "color"
+        },
+        "info": {
+          "$value": "#245E91",
+          "$type": "color"
+        }
+      }
+    },
+    "font": {
+      "family": {
+        "sans": {
+          "$value": "'Now', 'Segoe UI', sans-serif",
+          "$type": "fontFamily"
+        },
+        "mono": {
+          "$value": "'SFMono-Regular', Consolas, monospace",
+          "$type": "fontFamily"
+        }
+      },
+      "size": {
+        "xs": {
+          "$value": "0.75rem",
+          "$type": "dimension"
+        },
+        "sm": {
+          "$value": "0.875rem",
+          "$type": "dimension"
+        },
+        "base": {
+          "$value": "1rem",
+          "$type": "dimension"
+        },
+        "lg": {
+          "$value": "1.25rem",
+          "$type": "dimension"
+        },
+        "xl": {
+          "$value": "1.5rem",
+          "$type": "dimension"
+        },
+        "2xl": {
+          "$value": "1.875rem",
+          "$type": "dimension"
+        }
+      },
+      "weight": {
+        "regular": {
+          "$value": "400",
+          "$type": "fontWeight"
+        },
+        "medium": {
+          "$value": "500",
+          "$type": "fontWeight"
+        },
+        "semibold": {
+          "$value": "600",
+          "$type": "fontWeight"
+        },
+        "bold": {
+          "$value": "700",
+          "$type": "fontWeight"
+        }
+      }
+    },
+    "space": {
+      "1": {
+        "$value": "0.25rem",
+        "$type": "dimension"
+      },
+      "2": {
+        "$value": "0.5rem",
+        "$type": "dimension"
+      },
+      "3": {
+        "$value": "0.75rem",
+        "$type": "dimension"
+      },
+      "4": {
+        "$value": "1rem",
+        "$type": "dimension"
+      },
+      "6": {
+        "$value": "1.5rem",
+        "$type": "dimension"
+      },
+      "8": {
+        "$value": "2rem",
+        "$type": "dimension"
+      },
+      "10": {
+        "$value": "2.5rem",
+        "$type": "dimension"
+      },
+      "12": {
+        "$value": "3rem",
+        "$type": "dimension"
+      }
+    },
+    "radius": {
+      "control": {
+        "$value": "6px",
+        "$type": "dimension"
+      },
+      "card": {
+        "$value": "10px",
+        "$type": "dimension"
+      },
+      "pill": {
+        "$value": "999px",
+        "$type": "dimension"
+      }
+    },
+    "shadow": {
+      "card": {
+        "$value": "0 1px 3px rgb(29 29 29 / 6%)",
+        "$type": "shadow"
+      },
+      "popover": {
+        "$value": "0 12px 32px rgb(29 29 29 / 12%)",
+        "$type": "shadow"
+      }
+    }
+  },
+  "semantic": {
+    "color": {
+      "primary": {
+        "$value": "{primitive.color.brand.green}"
+      },
+      "primary-foreground": {
+        "$value": "{primitive.color.brand.black}"
+      },
+      "action": {
+        "$value": "{primitive.color.brand.black}"
+      },
+      "action-foreground": {
+        "$value": "{primitive.color.neutral.white}"
+      },
+      "accent": {
+        "$value": "{primitive.color.brand.green}"
+      },
+      "accent-foreground": {
+        "$value": "{primitive.color.brand.black}"
+      },
+      "secondary": {
+        "$value": "{primitive.color.brand.gray}"
+      },
+      "foreground": {
+        "$value": "{primitive.color.brand.black}"
+      },
+      "muted-foreground": {
+        "$value": "{primitive.color.neutral.muted}"
+      },
+      "background": {
+        "$value": "{primitive.color.neutral.canvas}"
+      },
+      "surface": {
+        "$value": "{primitive.color.neutral.white}"
+      },
+      "border": {
+        "$value": "{primitive.color.neutral.border}"
+      },
+      "focus": {
+        "$value": "{primitive.color.brand.green-action}"
+      },
+      "success": {
+        "$value": "{primitive.color.state.success}"
+      },
+      "warning": {
+        "$value": "{primitive.color.state.warning}"
+      },
+      "danger": {
+        "$value": "{primitive.color.state.danger}"
+      },
+      "info": {
+        "$value": "{primitive.color.state.info}"
+      }
+    },
+    "font": {
+      "family-sans": {
+        "$value": "{primitive.font.family.sans}"
+      },
+      "family-mono": {
+        "$value": "{primitive.font.family.mono}"
+      }
+    },
+    "radius": {
+      "control": {
+        "$value": "{primitive.radius.control}"
+      },
+      "card": {
+        "$value": "{primitive.radius.card}"
+      },
+      "pill": {
+        "$value": "{primitive.radius.pill}"
+      }
+    }
+  },
+  "component": {
+    "button": {
+      "primary-background": {
+        "$value": "{semantic.color.action}"
+      },
+      "primary-foreground": {
+        "$value": "{semantic.color.action-foreground}"
+      },
+      "secondary-background": {
+        "$value": "{semantic.color.surface}"
+      },
+      "secondary-border": {
+        "$value": "{semantic.color.border}"
+      }
+    },
+    "card": {
+      "background": {
+        "$value": "{semantic.color.surface}"
+      },
+      "border": {
+        "$value": "{semantic.color.border}"
+      },
+      "radius": {
+        "$value": "{semantic.radius.card}"
+      },
+      "shadow": {
+        "$value": "{primitive.shadow.card}"
+      }
+    },
+    "field": {
+      "background": {
+        "$value": "{semantic.color.surface}"
+      },
+      "border": {
+        "$value": "{semantic.color.border}"
+      },
+      "focus": {
+        "$value": "{semantic.color.focus}"
+      },
+      "radius": {
+        "$value": "{semantic.radius.control}"
+      }
+    }
+  }
+}

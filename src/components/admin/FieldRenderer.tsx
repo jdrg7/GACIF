@@ -5,7 +5,7 @@ import { Select } from '../ui/Select'
 export interface AdminFieldConfig<T extends FieldValues> {
   name: Path<T>
   label: string
-  type: 'text' | 'textarea' | 'email' | 'number' | 'select' | 'checkbox'
+  type: 'text' | 'date' | 'textarea' | 'email' | 'number' | 'select' | 'checkbox'
   options?: { value: string; label: string }[]
   step?: string
 }
@@ -36,8 +36,8 @@ export function FieldRenderer<T extends FieldValues>({ fields, register, errors 
 
         if (field.type === 'checkbox') {
           return (
-            <label key={field.name} className="flex items-center gap-2 text-sm text-gray-700">
-              <input type="checkbox" {...register(field.name)} />
+            <label key={field.name} className="flex items-center gap-2 text-sm text-brand-black">
+              <input type="checkbox" className="h-4 w-4 accent-brand-green-action" {...register(field.name)} />
               {field.label}
             </label>
           )
@@ -48,11 +48,11 @@ export function FieldRenderer<T extends FieldValues>({ fields, register, errors 
             <div key={field.name} className="flex flex-col gap-1">
               <label className="text-sm font-medium text-gray-700">{field.label}</label>
               <textarea
-                className={`rounded-md border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500 ${error ? 'border-red-500' : 'border-gray-300'}`}
+                className={`min-h-24 rounded-xl border bg-white px-3.5 py-3 text-sm text-brand-black outline-none transition-shadow focus:border-brand-green-action focus:ring-4 focus:ring-brand-green/60 ${error ? 'border-gaci-danger' : 'border-gaci-border'}`}
                 rows={3}
                 {...register(field.name)}
               />
-              {error && <span className="text-xs text-red-600">{error}</span>}
+              {error && <span className="text-xs text-gaci-danger">{error}</span>}
             </div>
           )
         }

@@ -133,6 +133,10 @@ export type QuotationDetail = Quotation &
 export interface QuotationProductInput {
   product_id: string
   quantity: number
+  length_in: number
+  width_in: number
+  height_in: number
+  weight_lb: number
   weight_kg_override?: number
   weight_lb_override?: number
   volume_cft_override?: number

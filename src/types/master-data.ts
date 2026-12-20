@@ -83,7 +83,13 @@ export interface ExchangeRate {
   to_currency_id: string
   rate: string
   date: string
+  source: 'MANUAL' | 'BCH' | 'EXTERNAL'
+  created_by: string | null
+  created_by_name?: string
+  updated_by: string | null
+  updated_by_name?: string | null
   created_at: string
+  updated_at: string
 }
 
 // Genérico para combos (id + name) usado en selects de master-data.

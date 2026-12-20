@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Button } from '../ui/Button'
 import { Select } from '../ui/Select'
 import { SERVICE_LEVEL_LABEL, ServiceLevel, TRANSPORT_LABEL, TransportType } from '../../utils/constants'
-import { formatCurrency } from '../../utils/formatters'
+import { formatQuotationCurrency } from '../../utils/formatters'
 import type { QuotationDetail, QuotationScenario } from '../../types/quotation'
 
 const LB_PER_KG = 2.2046
@@ -16,6 +16,7 @@ const SERVICE_LEVEL_OPTIONS = [
 
 interface ScenarioComparisonProps {
   quotation: QuotationDetail
+  displayCurrency: 'USD' | 'HNL'
   canEdit: boolean
   /** true una vez enviada: ya no se recalcula con tarifas nuevas. */
   isFrozen: boolean
@@ -34,9 +35,9 @@ interface RowProps {
 
 function Row({ label, value }: RowProps) {
   return (
-    <div className="flex justify-between gap-3 py-0.5 text-sm">
-      <span className="text-gray-500">{label}</span>
-      <span className="text-right">{value}</span>
+    <div className="flex justify-between gap-3 py-1 text-xs sm:text-sm">
+      <span className="text-gaci-muted">{label}</span>
+      <span className="text-right font-medium text-brand-black">{value}</span>
     </div>
   )
 }
@@ -64,6 +65,7 @@ function loadRows(scenario: QuotationScenario, quotation: QuotationDetail): RowP
 
 export function ScenarioComparison({
   quotation,
+  displayCurrency,
   canEdit,
   isFrozen,
   isBusy,
@@ -73,6 +75,8 @@ export function ScenarioComparison({
   onSelect,
   onChangeServiceLevel,
 }: ScenarioComparisonProps) {
+  const formatAmount = (amountUsd: number) =>
+    formatQuotationCurrency(amountUsd, displayCurrency, Number(quotation.exchange_rate))
   const [referencePercentage, setReferencePercentage] = useState('5')
   const parsedReferencePercentage = Number(referencePercentage)
   const validReferencePercentage =
@@ -92,17 +96,17 @@ export function ScenarioComparison({
   const hasAir = scenarios.some((s) => s.transport_type === TransportType.AEREO)
 
   return (
-    <div className="flex flex-col gap-4 rounded-lg border border-gray-200 p-4">
+    <div className="flex flex-col gap-4 rounded-2xl border border-gaci-border bg-white p-4 shadow-[0_8px_28px_-24px_rgba(29,29,29,0.45)] sm:p-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h3 className="text-sm font-medium text-gray-700">Modos de transporte</h3>
-          <p className="text-xs text-gray-500">
+          <h3 className="text-sm font-semibold text-brand-black">Modos de transporte</h3>
+          <p className="mt-1 text-xs leading-5 text-gaci-muted">
             {scenarios.length > 1
               ? 'Se calcularon todos los modos con tarifa vigente. Elige con cuál sigue la cotización.'
               : `Solo hay tarifa vigente para el modo ${TRANSPORT_LABEL[scenarios[0]!.transport_type]}.`}
           </p>
         </div>
-        <label className="flex items-center gap-2 text-sm text-gray-600">
+        <label className="flex items-center gap-2 text-xs font-medium text-gaci-muted sm:text-sm">
           <span>Referencia interna (% FOB)</span>
           <input
             aria-label="Porcentaje de referencia comercial"
@@ -111,8 +115,28 @@ export function ScenarioComparison({
             max="100"
             step="0.1"
             value={referencePercentage}
-            onChange={(event) => setReferencePercentage(event.target.value)}
-            className="w-20 rounded-md border border-gray-300 px-2 py-1 text-right text-gray-900"
+            onKeyDown={(event) => {
+              const navigationKeys = ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End']
+              const isShortcut = event.ctrlKey || event.metaKey || event.altKey
+              if (!isShortcut && !navigationKeys.includes(event.key) && !/^[0-9.]$/.test(event.key)) {
+                event.preventDefault()
+              }
+            }}
+            onPaste={(event) => {
+              if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(event.clipboardData.getData('text').trim())) {
+                event.preventDefault()
+              }
+            }}
+            onChange={(event) => {
+              const nextValue = event.target.value
+              if (nextValue.startsWith('-') || (nextValue !== '' && Number(nextValue) < 0)) {
+                setReferencePercentage('0')
+                return
+              }
+              const [integerPart = '', ...decimalParts] = nextValue.replace(/[^\d.]/g, '').split('.')
+              setReferencePercentage(decimalParts.length > 0 ? `${integerPart}.${decimalParts.join('')}` : integerPart)
+            }}
+            className="h-10 w-20 rounded-xl border border-gaci-border bg-white px-2 text-right text-sm text-brand-black outline-none transition-shadow focus:border-brand-green-action focus:ring-4 focus:ring-brand-green/60"
           />
           <span>%</span>
         </label>
@@ -129,16 +153,16 @@ export function ScenarioComparison({
         )}
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="rounded-xl bg-gaci-danger/10 px-3 py-2 text-sm text-gaci-danger">{error}</p>}
 
       {isFrozen ? (
-        <p className="rounded-md bg-gray-50 px-3 py-2 text-xs text-gray-600">
+        <p className="rounded-xl bg-gaci-background px-3.5 py-3 text-xs leading-5 text-gaci-muted">
           Cotización enviada: el modo elegido, las tarifas y el tipo de cambio quedaron congelados.
         </p>
       ) : (
         !quotation.scenario_chosen &&
         scenarios.length > 1 && (
-          <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800">
+          <p className="rounded-xl bg-gaci-warning/10 px-3.5 py-3 text-xs leading-5 text-gaci-warning">
             El modo elegido es solo una sugerencia (el más barato). Confírmalo o elige otro antes de enviar la
             cotización.
           </p>
@@ -172,16 +196,16 @@ export function ScenarioComparison({
                   onPreviewSelect(scenario.transport_type)
                 }
               }}
-              className={`flex flex-col gap-3 rounded-lg border p-4 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-300 ${
+              className={`flex flex-col gap-3 rounded-2xl border p-4 transition-all duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-green/60 sm:p-5 ${
                 canEdit ? 'cursor-pointer' : 'cursor-default'
               } ${
-                isPendingSelection ? 'border-blue-500 ring-1 ring-blue-300' : 'border-gray-200 hover:border-blue-300'
+                isPendingSelection ? 'border-brand-green-action bg-brand-green/15 ring-1 ring-brand-green-action/40' : 'border-gaci-border hover:-translate-y-0.5 hover:border-brand-green-action/50 hover:shadow-md'
               }`}
             >
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-base font-semibold text-gray-900">{TRANSPORT_LABEL[scenario.transport_type]}</span>
+                <span className="text-base font-semibold text-brand-black">{TRANSPORT_LABEL[scenario.transport_type]}</span>
                 {isPendingSelection && (
-                  <span className="rounded bg-blue-100 px-1.5 py-0.5 text-xs font-medium text-blue-700">
+                  <span className="rounded-full bg-brand-green/70 px-2.5 py-1 text-[10px] font-semibold text-brand-green-action">
                     {isSelected
                       ? quotation.scenario_chosen
                         ? 'Elegido'
@@ -190,29 +214,29 @@ export function ScenarioComparison({
                   </span>
                 )}
                 {isCheapest && scenarios.length > 1 && (
-                  <span className="rounded bg-green-100 px-1.5 py-0.5 text-xs font-medium text-green-700">
+                  <span className="rounded-full bg-brand-green/60 px-2.5 py-1 text-[10px] font-semibold text-brand-green-action">
                     Más barato
                   </span>
                 )}
                 {scenario.transport_type === TransportType.AEREO && quotation.service_level === ServiceLevel.PRIORITY && (
-                  <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-700">Priority</span>
+                  <span className="rounded-full bg-gaci-warning/10 px-2.5 py-1 text-[10px] font-semibold text-gaci-warning">Priority</span>
                 )}
               </div>
 
               <div>
-                <p className="text-xs text-gray-500">Costo total</p>
-                <p className="text-2xl font-semibold">{formatCurrency(Number(scenario.total_cost))}</p>
+                <p className="text-xs font-medium text-gaci-muted">Costo total</p>
+                <p className="mt-1 text-2xl font-semibold tracking-tight text-brand-black">{formatAmount(Number(scenario.total_cost))}</p>
                 {!isCheapest && difference > 0 && (
-                  <p className="text-xs text-gray-500">
-                    +{formatCurrency(difference)} ({differencePct.toFixed(1)}%) más caro que{' '}
+                  <p className="mt-1 text-xs text-gaci-muted">
+                    +{formatAmount(difference)} ({differencePct.toFixed(1)}%) más caro que{' '}
                     {TRANSPORT_LABEL[cheapest.transport_type]}
                   </p>
                 )}
               </div>
 
-              <div className="border-t border-gray-100 pt-2">
-                <Row label="Flete y cargos del consolidador" value={formatCurrency(Number(scenario.subtotal_consolidator))} />
-                <Row label="Agente aduanero (sin ISV)" value={formatCurrency(Number(scenario.subtotal_customs_agent))} />
+              <div className="border-t border-gaci-border pt-2">
+                <Row label="Flete y cargos del consolidador" value={formatAmount(Number(scenario.subtotal_consolidator))} />
+                <Row label="Agente aduanero (sin ISV)" value={formatAmount(Number(scenario.subtotal_customs_agent))} />
                 {loadRows(scenario, quotation).map((row) => (
                   <Row key={row.label} label={row.label} value={row.value} />
                 ))}
@@ -221,22 +245,22 @@ export function ScenarioComparison({
               <div
                 className={`rounded-md px-3 py-2 text-xs ${
                   !validReferencePercentage
-                    ? 'bg-gray-50 text-gray-700'
+                    ? 'bg-gaci-background text-brand-black'
                     : exceedsReference
-                      ? 'bg-amber-50 text-amber-800'
-                      : 'bg-green-50 text-green-800'
+                      ? 'bg-gaci-warning/10 text-gaci-warning'
+                      : 'bg-brand-green/45 text-brand-green-action'
                 }`}
               >
                 <p className="font-medium">Referencia comercial interna</p>
                 {validReferencePercentage ? (
                   <>
                     <p className="mt-1">
-                      Límite de referencia ({parsedReferencePercentage}% del FOB): {formatCurrency(fobReferenceAmount)}
+                      Límite de referencia ({parsedReferencePercentage}% del FOB): {formatAmount(fobReferenceAmount)}
                     </p>
-                    <p>Flete del consolidador + agente aduanero: {formatCurrency(freightAndCustomsCost)}</p>
+                    <p>Flete del consolidador + agente aduanero: {formatAmount(freightAndCustomsCost)}</p>
                     <p className="mt-1 font-medium">
                       {exceedsReference
-                        ? `El flete y el agente superan el límite por ${formatCurrency(excessAmount)}. Comercial puede revisar el porcentaje.`
+                        ? `El flete y el agente superan el límite por ${formatAmount(excessAmount)}. Comercial puede revisar el porcentaje.`
                         : `El flete y el agente están dentro del ${parsedReferencePercentage}% del FOB.`}
                     </p>
                   </>

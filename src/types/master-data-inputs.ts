@@ -71,4 +71,5 @@ export interface CreateExchangeRateInput {
   to: string
   rate: number
   date: string
+  source?: 'MANUAL' | 'EXTERNAL'
 }
