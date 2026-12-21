@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Modal } from '../ui/Modal'
+import { Drawer } from '../ui/Drawer'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
 import { Select } from '../ui/Select'
@@ -47,6 +47,7 @@ function toFormValues(component: TariffComponent | null): TariffComponentFormInp
       sort_order: '',
       notes: '',
       tariff_ranges: [],
+      calculation_metadata: undefined,
       basis_candidates: [],
       service_level: '',
       is_optional: false,
@@ -66,6 +67,7 @@ function toFormValues(component: TariffComponent | null): TariffComponentFormInp
     sort_order: component.sort_order,
     notes: component.notes ?? '',
     tariff_ranges: component.tariff_ranges ?? [],
+    calculation_metadata: component.calculation_metadata ?? undefined,
     basis_candidates: (component.basis_candidates ?? []).map((candidate) => ({
       basis: candidate.basis,
       rate: candidate.rate,
@@ -102,8 +104,22 @@ export function ComponentFormModal({
   if (!isOpen) return null
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={component ? 'Editar componente' : 'Nuevo componente'}>
-      <form onSubmit={handleSubmit(onSubmit)} className="flex max-h-[70vh] flex-col gap-4 overflow-y-auto pr-1">
+    <Drawer
+      isOpen={isOpen}
+      onClose={onClose}
+      title={component ? 'Editar componente' : 'Nuevo componente'}
+      description="Configura cómo se calcula y aplica esta línea de costo dentro de la tarifa."
+      footer={(
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+          {error ? <p role="alert" className="text-sm text-gaci-danger">{error}</p> : <span />}
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" onClick={onClose}>Cancelar</Button>
+            <Button type="submit" form="tariff-component-editor-form" disabled={isSubmitting}>{isSubmitting ? 'Guardando...' : 'Guardar componente'}</Button>
+          </div>
+        </div>
+      )}
+    >
+      <form id="tariff-component-editor-form" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
         <Input label="Nombre" error={errors.name?.message} {...register('name')} />
         <ComponentValueFields
           register={register}
@@ -125,28 +141,18 @@ export function ComponentFormModal({
         <Input label="Notas (opcional)" error={errors.notes?.message} {...register('notes')} />
         {showIsOptional && (
           <>
-            <label className="flex items-center gap-2 text-sm text-gray-700">
-              <input type="checkbox" {...register('is_optional')} />
-              Es un componente opcional (excluible por cotización)
+            <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-gaci-border px-3.5 py-3 transition-colors hover:bg-gaci-background/60">
+              <span><span className="block text-xs font-semibold text-brand-black">Costo opcional</span><span className="mt-0.5 block text-[11px] leading-5 text-gaci-muted">Se puede excluir de una cotización cuando no aplique.</span></span>
+              <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-green-action" {...register('is_optional')} />
             </label>
-            <label className="flex items-center gap-2 text-sm text-gray-700">
-              <input type="checkbox" {...register('is_tax')} />
-              Es un impuesto (ej. ISV) — se muestra en el desglose pero no se suma al costo total
+            <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-gaci-border px-3.5 py-3 transition-colors hover:bg-gaci-background/60">
+              <span><span className="block text-xs font-semibold text-brand-black">Impuesto informativo</span><span className="mt-0.5 block text-[11px] leading-5 text-gaci-muted">Se muestra en el desglose y no se suma al costo total.</span></span>
+              <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-green-action" {...register('is_tax')} />
             </label>
           </>
         )}
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
-
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="secondary" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Guardando...' : 'Guardar'}
-          </Button>
-        </div>
       </form>
-    </Modal>
+    </Drawer>
   )
 }

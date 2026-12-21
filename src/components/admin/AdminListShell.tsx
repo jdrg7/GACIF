@@ -21,6 +21,7 @@ interface AdminListShellProps<T> {
   columns: Column<T>[]
   getRowKey: (row: T) => string
   emptyMessage?: string
+  emptyState?: ReactNode
 }
 
 export function AdminListShell<T>({
@@ -36,6 +37,7 @@ export function AdminListShell<T>({
   columns,
   getRowKey,
   emptyMessage,
+  emptyState,
 }: AdminListShellProps<T>) {
   return (
     <PageWrapper title={title} actions={onNew && <Button onClick={onNew}>{newLabel}</Button>}>
@@ -49,6 +51,7 @@ export function AdminListShell<T>({
         totalPages={totalPages}
         onPageChange={onPageChange}
         emptyMessage={emptyMessage}
+        emptyState={emptyState}
       />
     </PageWrapper>
   )

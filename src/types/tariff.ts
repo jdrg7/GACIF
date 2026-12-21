@@ -36,6 +36,7 @@ export interface TariffComponentValue {
   maximum_amount?: number
   tariff_ranges?: TariffRangeItem[]
   basis_unit?: TariffBasis
+  calculation_metadata?: Record<string, unknown> | null
   // Solo MAX_OF de consolidador: cobra el mayor entre las bases (reemplaza tarifa/mínimo/base).
   basis_candidates?: BasisCandidate[]
 }
@@ -87,4 +88,5 @@ export type ComponentInput = TariffComponentValue & {
   service_level?: ServiceLevel
   is_optional?: boolean
   is_tax?: boolean
+  calculation_metadata?: Record<string, unknown>
 }

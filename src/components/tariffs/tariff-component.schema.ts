@@ -93,6 +93,7 @@ export const tariffComponentValueSchema = z
     maximum_amount: optionalPositive,
     basis_unit: z.enum([TariffBasis.KG, TariffBasis.LB, TariffBasis.CFT]).optional().or(z.literal('')),
     tariff_ranges: z.array(tariffRangeItemSchema).optional(),
+    calculation_metadata: z.record(z.string(), z.unknown()).optional(),
     basis_candidates: z.array(basisCandidateItemSchema).optional(),
     service_level: z.enum([ServiceLevel.REGULAR, ServiceLevel.PRIORITY]).optional().or(z.literal('')),
     name: z.string().trim().min(1, 'El nombre es requerido').max(255),

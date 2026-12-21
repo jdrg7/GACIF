@@ -1,14 +1,15 @@
-import { Permission, ROLE_DEFAULT_PERMISSIONS, type Role } from '../../utils/permissions'
+import { Permission } from '../../utils/permissions'
+import { PERMISSION_LABELS } from '../../utils/permission-catalog'
 
 interface PermissionsPanelProps {
-  role: Role
+  rolePermissions: Permission[]
   grantedPermissions: Permission[]
   onToggle: (permission: Permission, grant: boolean) => void
   isPending?: boolean
 }
 
-export function PermissionsPanel({ role, grantedPermissions, onToggle, isPending }: PermissionsPanelProps) {
-  const roleDefaults = new Set(ROLE_DEFAULT_PERMISSIONS[role])
+export function PermissionsPanel({ rolePermissions, grantedPermissions, onToggle, isPending }: PermissionsPanelProps) {
+  const roleDefaults = new Set(rolePermissions)
   const granted = new Set(grantedPermissions)
 
   return (
@@ -20,16 +21,23 @@ export function PermissionsPanel({ role, grantedPermissions, onToggle, isPending
         return (
           <label
             key={permission}
-            className={`flex items-center gap-2 text-sm ${isRoleDefault ? 'text-gray-400' : 'text-gray-700'}`}
+            className={`flex min-h-14 items-center gap-3 rounded-xl border px-3.5 py-2.5 transition-colors ${
+              isRoleDefault
+                ? 'border-gaci-border bg-gaci-background/70 text-gaci-muted'
+                : isChecked
+                  ? 'border-brand-green-action/40 bg-brand-green/20 text-brand-black'
+                  : 'border-gaci-border bg-white text-brand-black hover:bg-gaci-background/50'
+            }`}
           >
             <input
               type="checkbox"
+              className="h-4 w-4 shrink-0 accent-brand-green-action"
               checked={isChecked}
               disabled={isRoleDefault || isPending}
               onChange={(event) => onToggle(permission, event.target.checked)}
             />
-            {permission}
-            {isRoleDefault && <span className="text-xs">(rol)</span>}
+            <span className="min-w-0 flex-1 text-xs font-medium leading-5">{PERMISSION_LABELS[permission]}</span>
+            {isRoleDefault && <span className="shrink-0 rounded-full bg-white px-2 py-1 text-[10px] font-semibold text-gaci-muted">Del rol</span>}
           </label>
         )
       })}

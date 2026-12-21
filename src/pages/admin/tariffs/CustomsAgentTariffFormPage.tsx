@@ -4,7 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router'
 import axios from 'axios'
-import { AdminFormShell } from '../../../components/admin/AdminFormShell'
+import { PageWrapper } from '../../../components/layout/PageWrapper'
+import { Button } from '../../../components/ui/Button'
 import { FieldRenderer, type AdminFieldConfig } from '../../../components/admin/FieldRenderer'
 import { Spinner } from '../../../components/ui/Spinner'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
@@ -19,6 +20,7 @@ import { Permission } from '../../../utils/permissions'
 import { customsAgentTariffHeaderSchema, type CustomsAgentTariffHeaderFormValues } from './customs-agent-tariff.schema'
 import type { TariffComponentFormValues } from '../../../components/tariffs/tariff-component.schema'
 import type { TariffComponent } from '../../../types/tariff'
+import { BriefcaseBusiness, CalendarDays, CircleCheck } from 'lucide-react'
 
 function extractErrorMessage(error: unknown, fallback: string): string {
   if (axios.isAxiosError(error) && error.response?.data?.error?.message) return error.response.data.error.message
@@ -49,6 +51,8 @@ export function CustomsAgentTariffFormPage() {
   const { data: countries } = useQuery({ queryKey: ['countries', { limit: 100 }], queryFn: () => countriesService.list({ limit: 100 }) })
   const { data: currencies } = useQuery({ queryKey: ['currencies'], queryFn: () => currenciesService.list() })
   const currencyOptions = (currencies ?? []).map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` }))
+  const agentName = agents?.data.find((agent) => agent.id === data?.customs_agent_id)?.name ?? '—'
+  const countryName = countries?.data.find((country) => country.id === data?.country_id)?.name ?? '—'
 
   const FIELDS: AdminFieldConfig<CustomsAgentTariffHeaderFormValues>[] = [
     {
@@ -64,8 +68,8 @@ export function CustomsAgentTariffFormPage() {
       options: [{ value: '', label: 'Selecciona...' }, ...(countries?.data ?? []).map((c) => ({ value: c.id, label: c.name }))],
     },
     { name: 'name', label: 'Nombre de la tarifa', type: 'text' },
-    { name: 'valid_from', label: 'Vigente desde', type: 'text' },
-    { name: 'valid_until', label: 'Vigente hasta (opcional)', type: 'text' },
+    { name: 'valid_from', label: 'Vigente desde', type: 'date' },
+    { name: 'valid_until', label: 'Vigente hasta (opcional)', type: 'date' },
     { name: 'notes', label: 'Notas', type: 'textarea' },
   ]
 
@@ -124,6 +128,7 @@ export function CustomsAgentTariffFormPage() {
         name: values.name,
         is_optional: values.is_optional ?? false,
         is_tax: values.is_tax ?? false,
+        ...(values.calculation_metadata ? { calculation_metadata: values.calculation_metadata } : {}),
         ...(values.fixed_amount !== '' && values.fixed_amount !== undefined ? { fixed_amount: values.fixed_amount } : {}),
         ...(values.rate_per_unit !== '' && values.rate_per_unit !== undefined ? { rate_per_unit: values.rate_per_unit } : {}),
         ...(values.rate_percentage !== '' && values.rate_percentage !== undefined ? { rate_percentage: values.rate_percentage } : {}),
@@ -171,66 +176,109 @@ export function CustomsAgentTariffFormPage() {
 
   if (isEdit && isLoading) {
     return (
-      <div className="flex justify-center py-12">
-        <Spinner />
-      </div>
+      <PageWrapper title="Tarifa de agente aduanero"><div className="flex justify-center py-12"><Spinner /></div></PageWrapper>
     )
   }
 
-  return (
-    <div className="flex flex-col gap-6">
-      <AdminFormShell
-        title={isEdit ? data?.name ?? 'Tarifa' : 'Nueva tarifa de agente aduanero'}
-        onSubmit={handleSubmit((values) => saveMutation.mutate(values))}
-        serverError={serverError}
-        isSubmitting={saveMutation.isPending}
-        onCancel={() => navigate('/admin/tariffs/customs-agent')}
-      >
-        <fieldset disabled={!canEdit} className="contents">
-          <FieldRenderer
-            fields={isEdit ? FIELDS.filter((f) => !['customs_agent_id', 'country_id', 'valid_from'].includes(f.name)) : FIELDS}
-            register={register}
-            errors={errors}
-          />
-          {isEdit && (
-            <label className="flex items-center gap-2 text-sm text-gray-700">
-              <input type="checkbox" {...register('is_active')} />
-              Activa
-            </label>
-          )}
-        </fieldset>
-      </AdminFormShell>
+  const identityFields = isEdit ? [FIELDS[2]!] : [FIELDS[0]!, FIELDS[1]!, FIELDS[2]!]
+  const validityFields = isEdit ? [FIELDS[4]!] : [FIELDS[3]!, FIELDS[4]!]
 
-      {isEdit && data && (
-        <>
+  return (
+    <PageWrapper title={isEdit ? data?.name ?? 'Tarifa de agente aduanero' : 'Nueva tarifa de agente aduanero'}>
+      <div className="flex max-w-5xl flex-col gap-4">
+        {isEdit && data && (
+          <section className="rounded-2xl border border-gaci-border bg-white p-4 shadow-[0_8px_28px_-24px_rgba(29,29,29,0.4)] sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-green/55 text-brand-black"><BriefcaseBusiness size={19} strokeWidth={1.8} aria-hidden="true" /></span>
+                <div className="min-w-0"><p className="text-sm font-semibold text-brand-black">{agentName}</p><p className="mt-0.5 text-xs text-gaci-muted">{countryName} · servicios de agente aduanero</p></div>
+              </div>
+              <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide ${data.is_active ? 'bg-brand-green/60 text-brand-green-action' : 'bg-gaci-background text-gaci-muted'}`}>
+                <span className={`h-1.5 w-1.5 rounded-full ${data.is_active ? 'bg-brand-green-action' : 'bg-brand-gray'}`} aria-hidden="true" />{data.is_active ? 'Activa' : 'Inactiva'}
+              </span>
+            </div>
+          </section>
+        )}
+
+        <form onSubmit={handleSubmit((values) => saveMutation.mutate(values))} className="flex flex-col gap-4">
+          <fieldset disabled={!canEdit} className="flex flex-col gap-4 border-0 p-0">
+            <section className="rounded-2xl border border-gaci-border bg-white p-4 shadow-[0_8px_28px_-24px_rgba(29,29,29,0.4)] sm:p-6">
+              <div className="mb-5 flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-green/55 text-brand-black"><BriefcaseBusiness size={19} strokeWidth={1.8} aria-hidden="true" /></span>
+                <div><h2 className="text-sm font-semibold text-brand-black">Datos de la tarifa</h2><p className="mt-1 text-xs leading-5 text-gaci-muted">Define el agente aduanero, el país y el nombre para identificar esta tarifa.</p></div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2"><FieldRenderer fields={identityFields} register={register} errors={errors} /></div>
+              {isEdit && <p className="mt-4 rounded-xl bg-gaci-background px-3.5 py-3 text-xs leading-5 text-gaci-muted">El agente y el país se fijan al crear la tarifa.</p>}
+            </section>
+
+            <section className="rounded-2xl border border-gaci-border bg-white p-4 shadow-[0_8px_28px_-24px_rgba(29,29,29,0.4)] sm:p-6">
+              <div className="mb-5 flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-green/55 text-brand-black"><CalendarDays size={19} strokeWidth={1.8} aria-hidden="true" /></span>
+                <div><h2 className="text-sm font-semibold text-brand-black">Vigencia</h2><p className="mt-1 text-xs leading-5 text-gaci-muted">La tarifa se aplica cuando está activa y la fecha de cotización está dentro de este período.</p></div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FieldRenderer fields={validityFields} register={register} errors={errors} />
+                {isEdit && (
+                  <label className="flex min-h-11 items-center justify-between gap-4 rounded-xl border border-gaci-border px-3.5 py-2.5">
+                    <span><span className="block text-xs font-semibold text-brand-black">Tarifa activa</span><span className="mt-0.5 block text-[11px] text-gaci-muted">Las tarifas inactivas no se aplican a nuevas cotizaciones.</span></span>
+                    <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-green-action" {...register('is_active')} />
+                  </label>
+                )}
+              </div>
+            </section>
+
+            <section className="rounded-2xl border border-gaci-border bg-white p-4 shadow-[0_8px_28px_-24px_rgba(29,29,29,0.4)] sm:p-6">
+              <div className="mb-5 flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-green/55 text-brand-black"><CircleCheck size={19} strokeWidth={1.8} aria-hidden="true" /></span>
+                <div><h2 className="text-sm font-semibold text-brand-black">Notas internas</h2><p className="mt-1 text-xs leading-5 text-gaci-muted">Agrega referencias para el equipo sobre el uso o condiciones de la tarifa.</p></div>
+              </div>
+              <FieldRenderer fields={[FIELDS[5]!]} register={register} errors={errors} />
+            </section>
+          </fieldset>
+
+          {serverError && <p role="alert" className="rounded-xl bg-gaci-danger/10 px-4 py-3 text-sm text-gaci-danger">{serverError}</p>}
+          {canEdit && (
+            <div className="flex justify-end gap-2 border-t border-gaci-border pt-4">
+              <Button type="button" variant="secondary" onClick={() => navigate('/admin/tariffs/customs-agent')}>Cancelar</Button>
+              <Button type="submit" disabled={saveMutation.isPending}>{saveMutation.isPending ? 'Guardando...' : isEdit ? 'Guardar cambios' : 'Crear tarifa'}</Button>
+            </div>
+          )}
+        </form>
+
+        {isEdit && data && (
           <TariffComponentsTable
             components={data.components ?? []}
+            canEdit={canEdit}
             onAdd={() => setComponentModal({ open: true, component: null })}
             onEdit={(component) => setComponentModal({ open: true, component })}
             onDelete={(component) => setDeleteTarget(component)}
           />
+        )}
 
-          <ComponentFormModal
-            key={componentModal.open ? (componentModal.component?.id ?? 'new') : 'closed'}
-            isOpen={componentModal.open}
-            onClose={() => setComponentModal({ open: false, component: null })}
-            component={componentModal.component}
-            showIsOptional
-            currencyOptions={currencyOptions}
-            isSubmitting={componentMutation.isPending}
-            error={componentError}
-            onSubmit={(values) => componentMutation.mutate(values)}
-          />
+        {isEdit && data && (
+          <>
+            <ComponentFormModal
+              key={componentModal.open ? (componentModal.component?.id ?? 'new') : 'closed'}
+              isOpen={componentModal.open}
+              onClose={() => setComponentModal({ open: false, component: null })}
+              component={componentModal.component}
+              showIsOptional
+              currencyOptions={currencyOptions}
+              isSubmitting={componentMutation.isPending}
+              error={componentError}
+              onSubmit={(values) => componentMutation.mutate(values)}
+            />
 
-          <ConfirmDialog
-            isOpen={Boolean(deleteTarget)}
-            title="Eliminar componente"
-            message={`¿Confirmas eliminar "${deleteTarget?.name}"?`}
-            onCancel={() => setDeleteTarget(null)}
-            onConfirm={() => deleteTarget && deleteComponentMutation.mutate(deleteTarget.id)}
-          />
-        </>
-      )}
-    </div>
+            <ConfirmDialog
+              isOpen={Boolean(deleteTarget)}
+              title="Eliminar componente"
+              message={`¿Confirmas eliminar "${deleteTarget?.name}"?`}
+              onCancel={() => setDeleteTarget(null)}
+              onConfirm={() => deleteTarget && deleteComponentMutation.mutate(deleteTarget.id)}
+            />
+          </>
+        )}
+      </div>
+    </PageWrapper>
   )
 }

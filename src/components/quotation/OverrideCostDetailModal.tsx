@@ -34,7 +34,7 @@ export function OverrideCostDetailModal({
   return (
     <Modal isOpen onClose={onClose} title={isOverride ? 'Sobreescribir línea de costo' : 'Revertir sobreescritura'}>
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-gray-600">{line.component_name}</p>
+        <p className="rounded-xl bg-gaci-background px-3 py-2 text-sm font-medium text-brand-black">{line.component_name}</p>
 
         {isOverride && (
           <Input
@@ -52,7 +52,7 @@ export function OverrideCostDetailModal({
           onChange={(event) => setReason(event.target.value)}
         />
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className="rounded-xl bg-gaci-danger/10 px-3 py-2 text-sm text-gaci-danger">{error}</p>}
 
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>

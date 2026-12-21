@@ -5,12 +5,16 @@ import { PermissionRoute } from './PermissionRoute'
 import { Permission } from '../utils/permissions'
 import { LoginPage } from '../pages/auth/LoginPage'
 import { DashboardPage } from '../pages/dashboard/DashboardPage'
+import { HomePage } from '../pages/home/HomePage'
+import { HomePageConcept } from '../pages/home/HomePageConcept'
 import { QuotationsListPage } from '../pages/quotations/QuotationsListPage'
 import { QuotationCreatePage } from '../pages/quotations/QuotationCreatePage'
 import { QuotationDetailPage } from '../pages/quotations/QuotationDetailPage'
 import { QuotationComparePage } from '../pages/quotations/QuotationComparePage'
 import { UsersListPage } from '../pages/admin/users/UsersListPage'
 import { UserFormPage } from '../pages/admin/users/UserFormPage'
+import { RolesListPage } from '../pages/admin/roles/RolesListPage'
+import { RoleFormPage } from '../pages/admin/roles/RoleFormPage'
 import { ConsolidatorsListPage } from '../pages/admin/consolidators/ConsolidatorsListPage'
 import { ConsolidatorFormPage } from '../pages/admin/consolidators/ConsolidatorFormPage'
 import { CustomsAgentsListPage } from '../pages/admin/customs-agents/CustomsAgentsListPage'
@@ -32,6 +36,8 @@ import { ConsolidatorTariffsPage } from '../pages/admin/tariffs/ConsolidatorTari
 import { ConsolidatorTariffFormPage } from '../pages/admin/tariffs/ConsolidatorTariffFormPage'
 import { CustomsAgentTariffsPage } from '../pages/admin/tariffs/CustomsAgentTariffsPage'
 import { CustomsAgentTariffFormPage } from '../pages/admin/tariffs/CustomsAgentTariffFormPage'
+import { SettingsPage } from '../pages/settings/SettingsPage'
+import { ProfilePage } from '../pages/profile/ProfilePage'
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -41,7 +47,11 @@ export const router = createBrowserRouter([
       {
         element: <AppLayout />,
         children: [
-          { path: '/', element: <DashboardPage /> },
+          { path: '/', element: <HomePageConcept /> },
+          { path: '/settings', element: <SettingsPage /> },
+          { path: '/profile', element: <ProfilePage /> },
+          { path: '/home-aprobada', element: <HomePage /> },
+          { path: '/dashboard', element: <DashboardPage /> },
           {
             element: <PermissionRoute permission={Permission.QUOTATION_VIEW} />,
             children: [
@@ -56,6 +66,14 @@ export const router = createBrowserRouter([
           {
             element: <PermissionRoute permission={Permission.QUOTATION_COMPARE} />,
             children: [{ path: '/quotations/compare', element: <QuotationComparePage /> }],
+          },
+          {
+            element: <PermissionRoute permission={Permission.ROLE_MANAGE} />,
+            children: [
+              { path: '/admin/roles', element: <RolesListPage /> },
+              { path: '/admin/roles/new', element: <RoleFormPage /> },
+              { path: '/admin/roles/:id', element: <RoleFormPage /> },
+            ],
           },
           {
             element: <PermissionRoute permission={Permission.USER_MANAGE} />,

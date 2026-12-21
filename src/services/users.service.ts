@@ -7,6 +7,13 @@ const base = createResourceService<UserListItem, CreateUserInput, UpdateUserInpu
 
 export const usersService = {
   ...base,
+  getMe: async () => {
+    const response = await api.get<{ data: UserDetail }>('/users/me')
+    return response.data.data
+  },
+  changeOwnPassword: async (currentPassword: string, newPassword: string) => {
+    await api.patch('/users/me/password', { currentPassword, newPassword })
+  },
   getById: (id: string) => base.getById(id) as unknown as Promise<UserDetail>,
   create: (input: CreateUserInput) => base.create(input) as unknown as Promise<UserDetail>,
   update: (id: string, input: UpdateUserInput) => base.update(id, input) as unknown as Promise<UserDetail>,

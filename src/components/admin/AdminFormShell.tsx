@@ -11,6 +11,7 @@ interface AdminFormShellProps {
   onCancel: () => void
   submitLabel?: string
   extraActions?: ReactNode
+  formClassName?: string
 }
 
 export function AdminFormShell({
@@ -22,15 +23,16 @@ export function AdminFormShell({
   onCancel,
   submitLabel = 'Guardar',
   extraActions,
+  formClassName = 'max-w-lg',
 }: AdminFormShellProps) {
   return (
     <PageWrapper title={title}>
-      <form onSubmit={onSubmit} className="flex max-w-lg flex-col gap-4">
+      <form onSubmit={onSubmit} className={`flex w-full flex-col gap-5 ${formClassName}`}>
         {children}
 
-        {serverError && <p className="text-sm text-red-600">{serverError}</p>}
+        {serverError && <p role="alert" className="rounded-xl bg-gaci-danger/10 px-4 py-3 text-sm text-gaci-danger">{serverError}</p>}
 
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gaci-border pt-4">
           <div>{extraActions}</div>
           <div className="flex gap-2">
             <Button type="button" variant="secondary" onClick={onCancel}>

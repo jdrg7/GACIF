@@ -39,6 +39,7 @@ export function QuotationDetailPage() {
   const [stateError, setStateError] = useState<string | null>(null)
   const [scenarioError, setScenarioError] = useState<string | null>(null)
   const [previewTransportType, setPreviewTransportType] = useState<TransportType | null>(null)
+  const [displayCurrency, setDisplayCurrency] = useState<'USD' | 'HNL'>('USD')
 
   const { data: quotation, isLoading } = useQuery({
     queryKey: ['quotations', id],
@@ -92,9 +93,9 @@ export function QuotationDetailPage() {
 
   if (isLoading || !quotation) {
     return (
-      <div className="flex justify-center py-12">
-        <Spinner />
-      </div>
+      <PageWrapper title="Cotización">
+        <div className="flex justify-center py-12"><Spinner /></div>
+      </PageWrapper>
     )
   }
 
@@ -126,7 +127,10 @@ export function QuotationDetailPage() {
     <PageWrapper
       title={quotation.reference_number}
       actions={
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+          <Button variant="secondary" className="min-h-9 px-3 py-1.5 text-xs sm:text-sm" onClick={() => setDisplayCurrency((currency) => (currency === 'USD' ? 'HNL' : 'USD'))}>
+            Ver en {displayCurrency === 'USD' ? 'LPS' : 'USD'}
+          </Button>
           <Badge status={quotation.status} />
           {hasPermission(Permission.QUOTATION_CHANGE_STATE) && (
             <Button
@@ -142,26 +146,31 @@ export function QuotationDetailPage() {
         </div>
       }
     >
-      <div className="grid gap-4 rounded-lg border border-gray-200 p-4 text-sm sm:grid-cols-3">
+      <div className="grid gap-4 rounded-2xl border border-gaci-border bg-white p-4 shadow-[0_8px_28px_-24px_rgba(29,29,29,0.45)] sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
         <div>
-          <span className="text-gray-500">Transporte elegido</span>
-          <p className="font-medium">
+          <span className="text-[11px] font-medium uppercase tracking-wide text-gaci-muted">Transporte elegido</span>
+          <p className="mt-1 text-sm font-semibold text-brand-black">
             {TRANSPORT_LABEL[quotation.transport_type]}
             {quotation.transport_type === 'AEREO' && ` · ${SERVICE_LEVEL_LABEL[quotation.service_level]}`}
           </p>
         </div>
         <div>
-          <span className="text-gray-500">OPP</span>
-          <p className="font-medium">{quotation.opportunity_id ?? '—'}</p>
+          <span className="text-[11px] font-medium uppercase tracking-wide text-gaci-muted">OPP</span>
+          <p className="mt-1 text-sm font-semibold text-brand-black">{quotation.opportunity_id ?? '—'}</p>
         </div>
         <div>
-          <span className="text-gray-500">Creada</span>
-          <p className="font-medium">{formatDate(quotation.created_at)}</p>
+          <span className="text-[11px] font-medium uppercase tracking-wide text-gaci-muted">Creada</span>
+          <p className="mt-1 text-sm font-semibold text-brand-black">{formatDate(quotation.created_at)}</p>
+        </div>
+        <div>
+          <span className="text-[11px] font-medium uppercase tracking-wide text-gaci-muted">Tipo de cambio de esta cotización</span>
+          <p className="mt-1 text-sm font-semibold text-brand-black">1 USD = L {Number(quotation.exchange_rate).toFixed(4)}</p>
         </div>
       </div>
 
       <ScenarioComparison
         quotation={quotation}
+        displayCurrency={displayCurrency}
         selectedTransportType={displayedQuotation.transport_type}
         onPreviewSelect={setPreviewTransportType}
         canEdit={canChangeScenario}
@@ -173,21 +182,21 @@ export function QuotationDetailPage() {
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <ConsolidatorCosts quotation={displayedQuotation} />
-        <CustomsAgentCosts quotation={displayedQuotation} />
+        <ConsolidatorCosts quotation={displayedQuotation} displayCurrency={displayCurrency} />
+        <CustomsAgentCosts quotation={displayedQuotation} displayCurrency={displayCurrency} />
       </div>
 
-      <CostBreakdown quotation={displayedQuotation} />
+      <CostBreakdown quotation={displayedQuotation} displayCurrency={displayCurrency} />
 
       {quotation.observations && (
-        <div className="rounded-lg border border-gray-200 p-4">
-          <h3 className="mb-2 text-sm font-medium text-gray-700">Observaciones</h3>
-          <p className="text-sm text-gray-600">{quotation.observations}</p>
+        <div className="rounded-2xl border border-gaci-border bg-white p-4 shadow-[0_8px_28px_-24px_rgba(29,29,29,0.45)] sm:p-5">
+          <h3 className="mb-2 text-sm font-semibold text-brand-black">Observaciones</h3>
+          <p className="text-sm leading-6 text-gaci-muted">{quotation.observations}</p>
         </div>
       )}
 
-      <div className="rounded-lg border border-gray-200 p-4">
-        <h3 className="mb-3 text-sm font-medium text-gray-700">Historial de estados</h3>
+      <div className="rounded-2xl border border-gaci-border bg-white p-4 shadow-[0_8px_28px_-24px_rgba(29,29,29,0.45)] sm:p-5">
+        <h3 className="mb-4 text-sm font-semibold text-brand-black">Historial de estados</h3>
         <StateTimeline changes={quotation.audit_state_changes} />
       </div>
 

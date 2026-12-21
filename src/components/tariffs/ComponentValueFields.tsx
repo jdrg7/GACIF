@@ -45,6 +45,8 @@ export function ComponentValueFields({
 }: ComponentValueFieldsProps) {
   const calculationType = watch('calculation_type')
   const ranges = watch('tariff_ranges')
+  const calculationMetadata = watch('calculation_metadata')
+  const estimateFormula = calculationMetadata?.estimate_formula
 
   return (
     <div className="flex flex-col gap-4">
@@ -54,6 +56,17 @@ export function ComponentValueFields({
         error={errors.calculation_type?.message}
         {...register('calculation_type')}
       />
+
+      {typeof estimateFormula === 'string' && (
+        <div className="rounded-md bg-blue-50 p-3 text-sm text-blue-800">
+          Esta línea usa una fórmula estimada de GACI ({estimateFormula}). Se conserva al editar el componente.
+        </div>
+      )}
+      {typeof calculationMetadata?.isv_surcharge_percentage === 'number' && (
+        <div className="rounded-md bg-blue-50 p-3 text-sm text-blue-800">
+          Se agrega automáticamente el 2% del ISV calculado en la cotización a Honorarios Profesionales.
+        </div>
+      )}
       <Select
         label="Moneda"
         options={[{ value: '', label: 'Selecciona...' }, ...currencyOptions]}
@@ -61,15 +74,15 @@ export function ComponentValueFields({
         {...register('currency_id')}
       />
 
-      {calculationType === CalculationType.FIXED && (
+      {!estimateFormula && calculationType === CalculationType.FIXED && (
         <Input label="Monto fijo" type="number" step="0.0001" error={errors.fixed_amount?.message} {...register('fixed_amount')} />
       )}
 
-      {PER_UNIT_TYPES.has(calculationType) && (
+      {!estimateFormula && PER_UNIT_TYPES.has(calculationType) && (
         <Input label="Tarifa por unidad" type="number" step="0.0001" error={errors.rate_per_unit?.message} {...register('rate_per_unit')} />
       )}
 
-      {calculationType === CalculationType.PER_VALUE && (
+      {!estimateFormula && calculationType === CalculationType.PER_VALUE && (
         <Input
           label="Porcentaje (ej. 0.15 = 15%)"
           type="number"
@@ -79,7 +92,7 @@ export function ComponentValueFields({
         />
       )}
 
-      {calculationType === CalculationType.MAX_OF && (
+      {!estimateFormula && calculationType === CalculationType.MAX_OF && (
         <>
           <Input label="Tarifa por unidad" type="number" step="0.0001" error={errors.rate_per_unit?.message} {...register('rate_per_unit')} />
           <Input label="Monto mínimo" type="number" step="0.0001" error={errors.minimum_amount?.message} {...register('minimum_amount')} />
@@ -88,11 +101,13 @@ export function ComponentValueFields({
         </>
       )}
 
-      {RANGE_TYPES.has(calculationType) && (
+      {!estimateFormula && RANGE_TYPES.has(calculationType) && (
         <TariffRangesEditor control={control} register={register} errors={errors} watchRanges={ranges} />
       )}
 
-      <Input label="Monto máximo (tope opcional)" type="number" step="0.0001" error={errors.maximum_amount?.message} {...register('maximum_amount')} />
+      {!estimateFormula && (
+        <Input label="Monto máximo (tope opcional)" type="number" step="0.0001" error={errors.maximum_amount?.message} {...register('maximum_amount')} />
+      )}
     </div>
   )
 }

@@ -70,7 +70,7 @@ function verdictForRow(row: MetricRow, quotations: Quotation[]): RowVerdict | nu
 
 export function QuotationComparator({ quotations, onSelect }: QuotationComparatorProps) {
   if (quotations.length === 0) {
-    return <p className="text-sm text-gray-400">No hay cotizaciones para esta oportunidad</p>
+    return <p className="rounded-2xl border border-gaci-border bg-white px-4 py-10 text-center text-sm text-gaci-muted">No hay cotizaciones para esta oportunidad</p>
   }
 
   const totalCosts = quotations.map((q) => ({ id: q.id, reference: q.reference_number, price: Number(q.total_cost) }))
@@ -85,8 +85,8 @@ export function QuotationComparator({ quotations, onSelect }: QuotationComparato
   return (
     <div className="flex flex-col gap-4">
       {recommended && runnerUp && (
-        <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-900">
-          <span className="font-medium">Recomendada: {recommended.reference}</span> — costo total más bajo (
+        <div className="rounded-2xl border border-brand-green-action/15 bg-brand-green/45 p-4 text-sm text-brand-black sm:p-5">
+          <span className="font-semibold">Recomendada: {recommended.reference}</span> — costo total más bajo (
           {formatCurrency(recommended.price)}), {formatCurrency(savings)} ({formatPercentage(savingsPct)}) menos que la
           siguiente mejor opción ({runnerUp.reference}). En cada tarjeta, lo resaltado en verde indica en qué métrica
           gana esa cotización; el resto muestra cuánto le falta para igualar al mejor.
@@ -100,21 +100,21 @@ export function QuotationComparator({ quotations, onSelect }: QuotationComparato
           return (
             <div
               key={quotation.id}
-              className={`flex flex-col gap-3 rounded-lg border p-4 ${
-                isRecommended ? 'border-green-400 ring-1 ring-green-300' : 'border-gray-200'
+              className={`flex flex-col gap-3 rounded-2xl border bg-white p-4 shadow-[0_8px_28px_-24px_rgba(29,29,29,0.45)] transition-shadow sm:p-5 ${
+                isRecommended ? 'border-brand-green-action/50 ring-2 ring-brand-green/70' : 'border-gaci-border'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
                 <button
                   type="button"
-                  className="flex flex-col items-start gap-1 text-blue-600 hover:underline"
+                  className="flex flex-col items-start gap-1 rounded-lg text-left text-brand-black hover:text-brand-green-action focus-visible:outline-2 focus-visible:outline-brand-green-action"
                   onClick={() => onSelect(quotation)}
                 >
                   <span className="font-medium">{quotation.reference_number}</span>
                   <Badge status={quotation.status} />
                 </button>
                 {isRecommended && (
-                  <span className="shrink-0 rounded bg-green-600 px-2 py-1 text-xs font-medium text-white">
+                  <span className="shrink-0 rounded-full bg-brand-green-action px-2.5 py-1 text-[10px] font-semibold text-white">
                     Mejor opción
                   </span>
                 )}
@@ -130,16 +130,16 @@ export function QuotationComparator({ quotations, onSelect }: QuotationComparato
                   return (
                     <div
                       key={row.label}
-                      className={`flex items-baseline justify-between gap-2 rounded px-1.5 py-0.5 ${
-                        isWinner ? 'bg-green-50' : ''
+                      className={`flex items-baseline justify-between gap-2 rounded-lg px-2 py-1 ${
+                        isWinner ? 'bg-brand-green/45' : ''
                       }`}
                     >
-                      <dt className="text-gray-500">{row.label}</dt>
-                      <dd className={`text-right ${row.emphasize ? 'font-medium' : ''} ${isWinner ? 'text-green-800' : ''}`}>
+                      <dt className="text-gaci-muted">{row.label}</dt>
+                      <dd className={`text-right text-brand-black ${row.emphasize ? 'font-semibold' : ''} ${isWinner ? 'text-brand-green-action' : ''}`}>
                         {row.render(quotation)}
                         {isWinner && ' ✓'}
                         {hasVerdict && !isWinner && gap > 0 && (
-                          <span className="ml-1.5 text-xs text-gray-400">(+{formatCurrency(gap)} vs. mejor)</span>
+                          <span className="ml-1.5 text-[10px] text-gaci-muted">(+{formatCurrency(gap)} vs. mejor)</span>
                         )}
                       </dd>
                     </div>

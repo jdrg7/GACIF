@@ -1,16 +1,16 @@
 import { z } from 'zod'
-import { Role } from '../../../utils/permissions'
 
 export const createUserSchema = z.object({
   email: z.string().min(1, 'El email es requerido').email('Email inválido'),
   password: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres'),
   full_name: z.string().trim().min(1, 'El nombre completo es requerido').max(255),
-  role: z.nativeEnum(Role),
+  access_role_id: z.string().uuid('Selecciona un rol válido'),
 })
 
 export const editUserSchema = z.object({
+  email: z.string().trim().min(1, 'El email es requerido').email('Email inválido'),
   full_name: z.string().trim().min(1, 'El nombre completo es requerido').max(255),
-  role: z.nativeEnum(Role),
+  access_role_id: z.string().uuid('Selecciona un rol válido'),
   is_active: z.boolean(),
 })
 
